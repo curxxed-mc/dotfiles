@@ -29,7 +29,7 @@ install_deps() {
         return
     fi
 
-    local pkgs=(fastfetch micro fzf zoxide eza bat git-delta starship unrar 7zip zstd unzip zip curl)
+    local pkgs=(fastfetch micro fzf zoxide eza bat git-delta starship unrar 7zip zstd unzip zip curl dos2unix)
     local installed=()
     local missing=()
     local need_yazi=false
@@ -115,6 +115,8 @@ install_terminal() {
     cp "$SCRIPT_DIR/.inputrc" "$HOME/.inputrc"
     [ -f "$HOME/.gitconfig" ] && cp "$HOME/.gitconfig" "$HOME/.gitconfig.bak"
     cp "$SCRIPT_DIR/.gitconfig" "$HOME/.gitconfig"
+    cp "$SCRIPT_DIR/.gitattributes" "$HOME/.gitattributes"
+    cp "$SCRIPT_DIR/.editorconfig" "$HOME/.editorconfig"
     mkdir -p "$HOME/.config/bat"
     cp "$SCRIPT_DIR/bat/config" "$HOME/.config/bat/config"
     cp "$SCRIPT_DIR/starship.toml" "$HOME/.config/starship.toml"

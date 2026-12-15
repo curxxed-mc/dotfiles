@@ -1,5 +1,6 @@
 {
     "colorscheme": "transparent",
+    "fileformat": "unix",
     "mkparents": true,
     "tabstospaces": true,
     "tabsize": 2,
