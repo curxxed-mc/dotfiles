@@ -4,18 +4,20 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 MODE="--all"
 INSTALL_DEPS=true
+AUTO_YES=false
 
 for arg in "$@"; do
     case "$arg" in
         --all|--terminal|--plasma) MODE="$arg" ;;
         --no-deps) INSTALL_DEPS=false ;;
+        -y|--yes) AUTO_YES=true ;;
         -h|--help)
-            echo "Usage: $0 [--all | --terminal | --plasma] [--no-deps]"
+            echo "Usage: $0 [--all | --terminal | --plasma] [--no-deps] [-y|--yes]"
             exit 0
             ;;
         *)
             echo "Unknown option: $arg"
-            echo "Usage: $0 [--all | --terminal | --plasma] [--no-deps]"
+            echo "Usage: $0 [--all | --terminal | --plasma] [--no-deps] [-y|--yes]"
             exit 1
             ;;
     esac
@@ -23,35 +25,82 @@ done
 
 install_deps() {
     if ! command -v apt-get >/dev/null 2>&1; then
-        echo "==> Non-apt system detected; skipping automatic package install."
+        echo "==> Non-apt system detected; skipping automatic package check."
         return
     fi
 
-    echo "==> Installing required CLI packages via apt..."
     local pkgs=(fastfetch micro fzf zoxide eza bat git-delta starship unrar 7zip zstd unzip zip curl)
-    sudo apt-get update -qq
-    sudo apt-get install -y -qq "${pkgs[@]}"
+    local installed=()
+    local missing=()
+    local need_yazi=false
+
+    for pkg in "${pkgs[@]}"; do
+        if dpkg-query -W -f='${Status}' "$pkg" 2>/dev/null | grep -q "install ok installed"; then
+            installed+=("$pkg")
+        else
+            missing+=("$pkg")
+        fi
+    done
+
+    if command -v yazi >/dev/null 2>&1 || [ -x "$HOME/.local/bin/yazi" ]; then
+        installed+=("yazi")
+    else
+        need_yazi=true
+    fi
+
+    echo "==> Dependency check:"
+    if [ "${#installed[@]}" -gt 0 ]; then
+        echo "  Already installed: ${installed[*]}"
+    fi
+
+    local all_missing=("${missing[@]}")
+    $need_yazi && all_missing+=("yazi")
+
+    if [ "${#all_missing[@]}" -eq 0 ]; then
+        echo "  All dependencies are already installed!"
+    else
+        echo "  Missing packages : ${all_missing[*]}"
+        local proceed=true
+        if ! $AUTO_YES; then
+            read -r -p "Install missing packages? [Y/n] " reply
+            case "${reply:-Y}" in
+                [Yy]|[Yy][Ee][Ss]) proceed=true ;;
+                *) proceed=false ;;
+            esac
+        fi
+
+        if $proceed; then
+            if [ "${#missing[@]}" -gt 0 ]; then
+                echo "==> Installing via apt: ${missing[*]}"
+                sudo apt-get update -qq
+                sudo apt-get install -y -qq "${missing[@]}"
+            fi
+
+            if $need_yazi; then
+                echo "==> Installing yazi from GitHub releases..."
+                mkdir -p "$HOME/.local/bin"
+                local tmpdir
+                tmpdir="$(mktemp -d)"
+                if command -v gh >/dev/null 2>&1; then
+                    gh release download --repo sxyazi/yazi -p 'yazi-x86_64-unknown-linux-gnu.zip' -D "$tmpdir"
+                else
+                    local url
+                    url="$(curl -fsSL https://api.github.com/repos/sxyazi/yazi/releases/latest | grep -oE 'https://[^"]+yazi-x86_64-unknown-linux-gnu\.zip' | head -n1)"
+                    curl -fsSL "$url" -o "$tmpdir/yazi-x86_64-unknown-linux-gnu.zip"
+                fi
+                unzip -q "$tmpdir/yazi-x86_64-unknown-linux-gnu.zip" -d "$tmpdir"
+                install -m 755 "$tmpdir"/yazi-x86_64-unknown-linux-gnu/yazi "$HOME/.local/bin/yazi"
+                install -m 755 "$tmpdir"/yazi-x86_64-unknown-linux-gnu/ya "$HOME/.local/bin/ya"
+                rm -rf "$tmpdir"
+            fi
+        else
+            echo "==> Skipping missing package installation."
+        fi
+    fi
 
     mkdir -p "$HOME/.local/bin"
     if command -v batcat >/dev/null 2>&1 && ! command -v bat >/dev/null 2>&1; then
         ln -sf "$(command -v batcat)" "$HOME/.local/bin/bat"
-    fi
-
-    if ! command -v yazi >/dev/null 2>&1 && [ ! -x "$HOME/.local/bin/yazi" ]; then
-        echo "==> Installing yazi from GitHub releases..."
-        local tmpdir
-        tmpdir="$(mktemp -d)"
-        if command -v gh >/dev/null 2>&1; then
-            gh release download --repo sxyazi/yazi -p 'yazi-x86_64-unknown-linux-gnu.zip' -D "$tmpdir"
-        else
-            local url
-            url="$(curl -fsSL https://api.github.com/repos/sxyazi/yazi/releases/latest | grep -oE 'https://[^"]+yazi-x86_64-unknown-linux-gnu\.zip' | head -n1)"
-            curl -fsSL "$url" -o "$tmpdir/yazi-x86_64-unknown-linux-gnu.zip"
-        fi
-        unzip -q "$tmpdir/yazi-x86_64-unknown-linux-gnu.zip" -d "$tmpdir"
-        install -m 755 "$tmpdir"/yazi-x86_64-unknown-linux-gnu/yazi "$HOME/.local/bin/yazi"
-        install -m 755 "$tmpdir"/yazi-x86_64-unknown-linux-gnu/ya "$HOME/.local/bin/ya"
-        rm -rf "$tmpdir"
     fi
 }
 
