@@ -25,7 +25,9 @@ Personal Linux / KDE Plasma 6 dotfiles: `.bashrc` (purple `#d6acff` prompt), 11 
 ```bash
 git clone https://github.com/curxxed-mc/dotfiles.git
 cd dotfiles
-./install.sh            # Everything (terminal + Plasma)
-./install.sh --terminal # Terminal, fastfetch & Konsole only
-./install.sh --plasma   # Plasma widgets, theme override & KWin/KRunner only
+./install.sh                          # Everything (terminal + Plasma)
+./install.sh --terminal               # Terminal, fastfetch & Konsole only
+./install.sh --plasma                 # Plasma widgets, theme override & KWin/KRunner only
+./install.sh --fastfetch --yazi       # Specific directories/components only (combinable)
+./install.sh --help                   # List all --<dir> targets and options
 ```

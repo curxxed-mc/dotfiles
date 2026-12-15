@@ -2,34 +2,135 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-MODE="--all"
+TARGETS=()
 INSTALL_DEPS=true
 AUTO_YES=false
 
-for arg in "$@"; do
+usage() {
+    cat <<EOF
+Usage: $0 [TARGETS...] [--no-deps] [-y|--yes] [-h|--help]
+
+Group targets (default: --all):
+  --all        Install everything (terminal + plasma)
+  --terminal   Install all terminal & CLI dotfiles
+  --plasma     Install Plasma 6 widgets, theme override, bin/ & KWin/KRunner tweaks
+
+Directory / component targets (combinable):
+  --bat        bat config (bat/)
+  --bin        helper scripts (bin/)
+  --fastfetch  fastfetch config, presets & logos (fastfetch/)
+  --konsole    Konsole pure-black profile (konsole/)
+  --micro      micro editor settings & colorscheme (micro/)
+  --yazi       yazi config & keymap (yazi/)
+  --bash       .bashrc, .inputrc & .editorconfig
+  --git        .gitconfig, .gitconfig.local migration & .gitattributes
+  --starship   starship.toml prompt config
+
+Options:
+  --no-deps    Skip installing missing packages
+  -y, --yes    Auto-confirm package installation
+  -h, --help   Show this help message
+EOF
+}
+
+add_target() {
+    local t="$1"
+    local existing
+    for existing in "${TARGETS[@]}"; do
+        [ "$existing" = "$t" ] && return 0
+    done
+    TARGETS+=("$t")
+}
+
+for raw_arg in "$@"; do
+    arg="${raw_arg%/}"
     case "$arg" in
-        --all|--terminal|--plasma) MODE="$arg" ;;
+        --all)
+            add_target bash
+            add_target git
+            add_target starship
+            add_target bat
+            add_target fastfetch
+            add_target micro
+            add_target yazi
+            add_target konsole
+            add_target plasma
+            ;;
+        --terminal)
+            add_target bash
+            add_target git
+            add_target starship
+            add_target bat
+            add_target fastfetch
+            add_target micro
+            add_target yazi
+            add_target konsole
+            ;;
+        --plasma|--bat|--bin|--fastfetch|--konsole|--micro|--yazi|--bash|--git|--starship)
+            add_target "${arg#--}"
+            ;;
         --no-deps) INSTALL_DEPS=false ;;
         -y|--yes) AUTO_YES=true ;;
         -h|--help)
-            echo "Usage: $0 [--all | --terminal | --plasma] [--no-deps] [-y|--yes]"
+            usage
             exit 0
             ;;
         *)
-            echo "Unknown option: $arg"
-            echo "Usage: $0 [--all | --terminal | --plasma] [--no-deps] [-y|--yes]"
+            echo "Unknown option: $raw_arg"
+            echo
+            usage
             exit 1
             ;;
     esac
 done
 
+if [ "${#TARGETS[@]}" -eq 0 ]; then
+    TARGETS=(bash git starship bat fastfetch micro yazi konsole plasma)
+fi
+
 install_deps() {
+    local pkgs=()
+    local want_yazi=false
+    local t
+
+    add_pkg() {
+        local p="$1"
+        local existing
+        for existing in "${pkgs[@]}"; do
+            [ "$existing" = "$p" ] && return 0
+        done
+        pkgs+=("$p")
+    }
+
+    for t in "${TARGETS[@]}"; do
+        case "$t" in
+            bash)
+                for p in fzf zoxide eza unrar 7zip zstd unzip zip curl dos2unix; do
+                    add_pkg "$p"
+                done
+                ;;
+            git)       add_pkg git-delta ;;
+            starship)  add_pkg starship ;;
+            bat)       add_pkg bat ;;
+            fastfetch) add_pkg fastfetch ;;
+            micro)     add_pkg micro ;;
+            yazi)
+                add_pkg unzip
+                add_pkg curl
+                want_yazi=true
+                ;;
+        esac
+    done
+
+    if [ "${#pkgs[@]}" -eq 0 ] && ! $want_yazi; then
+        return
+    fi
+
     if ! command -v apt-get >/dev/null 2>&1; then
         echo "==> Non-apt system detected; skipping automatic package check."
         return
     fi
 
-    local pkgs=(fastfetch micro fzf zoxide eza bat git-delta starship unrar 7zip zstd unzip zip curl dos2unix)
     local installed=()
     local missing=()
     local need_yazi=false
@@ -42,10 +143,12 @@ install_deps() {
         fi
     done
 
-    if command -v yazi >/dev/null 2>&1 || [ -x "$HOME/.local/bin/yazi" ]; then
-        installed+=("yazi")
-    else
-        need_yazi=true
+    if $want_yazi; then
+        if command -v yazi >/dev/null 2>&1 || [ -x "$HOME/.local/bin/yazi" ]; then
+            installed+=("yazi")
+        else
+            need_yazi=true
+        fi
     fi
 
     echo "==> Dependency check:"
@@ -104,15 +207,16 @@ install_deps() {
     fi
 }
 
-install_terminal() {
-    $INSTALL_DEPS && install_deps
-
-    echo "==> Installing .bashrc (backing up existing to ~/.bashrc.bak)..."
+install_bash() {
+    echo "==> Installing .bashrc, .inputrc & .editorconfig (backing up existing .bashrc to ~/.bashrc.bak)..."
     [ -f "$HOME/.bashrc" ] && cp "$HOME/.bashrc" "$HOME/.bashrc.bak"
     cp "$SCRIPT_DIR/.bashrc" "$HOME/.bashrc"
-
-    echo "==> Installing .inputrc, .gitconfig, bat & starship configs..."
     cp "$SCRIPT_DIR/.inputrc" "$HOME/.inputrc"
+    cp "$SCRIPT_DIR/.editorconfig" "$HOME/.editorconfig"
+}
+
+install_git() {
+    echo "==> Installing .gitconfig & .gitattributes..."
     # Preserve existing git identity into ~/.gitconfig.local before installing shared .gitconfig
     if [ ! -f "$HOME/.gitconfig.local" ]; then
         local existing_name="" existing_email=""
@@ -143,25 +247,47 @@ GITLOCAL
     [ -f "$HOME/.gitconfig" ] && cp "$HOME/.gitconfig" "$HOME/.gitconfig.bak"
     cp "$SCRIPT_DIR/.gitconfig" "$HOME/.gitconfig"
     cp "$SCRIPT_DIR/.gitattributes" "$HOME/.gitattributes"
-    cp "$SCRIPT_DIR/.editorconfig" "$HOME/.editorconfig"
-    mkdir -p "$HOME/.config/bat"
-    cp "$SCRIPT_DIR/bat/config" "$HOME/.config/bat/config"
-    cp "$SCRIPT_DIR/starship.toml" "$HOME/.config/starship.toml"
+}
 
+install_starship() {
+    echo "==> Installing starship.toml..."
+    mkdir -p "$HOME/.config"
+    cp "$SCRIPT_DIR/starship.toml" "$HOME/.config/starship.toml"
+}
+
+install_bat() {
+    echo "==> Installing bat config..."
+    mkdir -p "$HOME/.config/bat" "$HOME/.local/bin"
+    cp "$SCRIPT_DIR/bat/config" "$HOME/.config/bat/config"
+    if command -v batcat >/dev/null 2>&1 && ! command -v bat >/dev/null 2>&1; then
+        ln -sf "$(command -v batcat)" "$HOME/.local/bin/bat"
+    fi
+}
+
+install_fastfetch() {
     echo "==> Installing fastfetch presets & logos..."
     mkdir -p "$HOME/.config/fastfetch/logos" "$HOME/.config/fastfetch/presets"
     cp "$SCRIPT_DIR/fastfetch/logos/"*.txt "$HOME/.config/fastfetch/logos/"
     cp "$SCRIPT_DIR/fastfetch/presets/"*.jsonc "$HOME/.config/fastfetch/presets/"
     cp "$SCRIPT_DIR/fastfetch/config.jsonc" "$HOME/.config/fastfetch/config.jsonc"
     sed -i "s|~/|$HOME/|g" "$HOME/.config/fastfetch/config.jsonc" "$HOME/.config/fastfetch/presets/"*.jsonc
+}
 
-    echo "==> Installing micro & yazi configs..."
-    mkdir -p "$HOME/.config/micro/colorschemes" "$HOME/.config/yazi"
+install_micro() {
+    echo "==> Installing micro config & colorscheme..."
+    mkdir -p "$HOME/.config/micro/colorschemes"
     cp "$SCRIPT_DIR/micro/settings.json" "$HOME/.config/micro/settings.json"
     cp "$SCRIPT_DIR/micro/colorschemes/transparent.micro" "$HOME/.config/micro/colorschemes/transparent.micro"
+}
+
+install_yazi() {
+    echo "==> Installing yazi config..."
+    mkdir -p "$HOME/.config/yazi"
     cp "$SCRIPT_DIR/yazi/yazi.toml" "$HOME/.config/yazi/yazi.toml"
     cp "$SCRIPT_DIR/yazi/keymap.toml" "$HOME/.config/yazi/keymap.toml"
+}
 
+install_konsole() {
     echo "==> Installing Konsole pure-black profile..."
     mkdir -p "$HOME/.local/share/konsole"
     cp "$SCRIPT_DIR/konsole/Black.profile" "$HOME/.local/share/konsole/Black.profile"
@@ -170,11 +296,17 @@ GITLOCAL
     fi
 }
 
-install_plasma() {
-    echo "==> Installing Plasma 6 widgets & power breakdown helper..."
-    mkdir -p "$HOME/.local/bin" "$HOME/.local/share/plasma/plasmoids"
+install_bin() {
+    echo "==> Installing helper scripts into ~/.local/bin..."
+    mkdir -p "$HOME/.local/bin"
     cp "$SCRIPT_DIR/bin/power-breakdown.py" "$HOME/.local/bin/power-breakdown.py"
     chmod +x "$HOME/.local/bin/power-breakdown.py"
+}
+
+install_plasma() {
+    install_bin
+    echo "==> Installing Plasma 6 widgets..."
+    mkdir -p "$HOME/.local/share/plasma/plasmoids"
 
     for p in dev.curxxed.cpufanmonitor dev.curxxed.netspeed dev.curxxed.powermonitor; do
         rm -rf "$HOME/.local/share/plasma/plasmoids/$p"
@@ -207,10 +339,10 @@ install_plasma() {
     fi
 }
 
-case "$MODE" in
-    --terminal) install_terminal ;;
-    --plasma)   install_plasma ;;
-    --all)      install_terminal; install_plasma ;;
-esac
+$INSTALL_DEPS && install_deps
 
-echo "Done! Run 'source ~/.bashrc' and restart plasmashell (or re-login) to apply Plasma changes."
+for target in "${TARGETS[@]}"; do
+    "install_${target}"
+done
+
+echo "Done! Installed: ${TARGETS[*]}"
