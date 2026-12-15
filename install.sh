@@ -2,19 +2,65 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-MODE="${1:---all}"
+MODE="--all"
+INSTALL_DEPS=true
+
+for arg in "$@"; do
+    case "$arg" in
+        --all|--terminal|--plasma) MODE="$arg" ;;
+        --no-deps) INSTALL_DEPS=false ;;
+        -h|--help)
+            echo "Usage: $0 [--all | --terminal | --plasma] [--no-deps]"
+            exit 0
+            ;;
+        *)
+            echo "Unknown option: $arg"
+            echo "Usage: $0 [--all | --terminal | --plasma] [--no-deps]"
+            exit 1
+            ;;
+    esac
+done
+
+install_deps() {
+    if ! command -v apt-get >/dev/null 2>&1; then
+        echo "==> Non-apt system detected; skipping automatic package install."
+        return
+    fi
+
+    echo "==> Installing required CLI packages via apt..."
+    local pkgs=(fastfetch micro fzf zoxide eza bat git-delta starship unrar 7zip zstd unzip zip curl)
+    sudo apt-get update -qq
+    sudo apt-get install -y -qq "${pkgs[@]}"
+
+    mkdir -p "$HOME/.local/bin"
+    if command -v batcat >/dev/null 2>&1 && ! command -v bat >/dev/null 2>&1; then
+        ln -sf "$(command -v batcat)" "$HOME/.local/bin/bat"
+    fi
+
+    if ! command -v yazi >/dev/null 2>&1 && [ ! -x "$HOME/.local/bin/yazi" ]; then
+        echo "==> Installing yazi from GitHub releases..."
+        local tmpdir
+        tmpdir="$(mktemp -d)"
+        if command -v gh >/dev/null 2>&1; then
+            gh release download --repo sxyazi/yazi -p 'yazi-x86_64-unknown-linux-gnu.zip' -D "$tmpdir"
+        else
+            local url
+            url="$(curl -fsSL https://api.github.com/repos/sxyazi/yazi/releases/latest | grep -oE 'https://[^"]+yazi-x86_64-unknown-linux-gnu\.zip' | head -n1)"
+            curl -fsSL "$url" -o "$tmpdir/yazi-x86_64-unknown-linux-gnu.zip"
+        fi
+        unzip -q "$tmpdir/yazi-x86_64-unknown-linux-gnu.zip" -d "$tmpdir"
+        install -m 755 "$tmpdir"/yazi-x86_64-unknown-linux-gnu/yazi "$HOME/.local/bin/yazi"
+        install -m 755 "$tmpdir"/yazi-x86_64-unknown-linux-gnu/ya "$HOME/.local/bin/ya"
+        rm -rf "$tmpdir"
+    fi
+}
 
 install_terminal() {
+    $INSTALL_DEPS && install_deps
+
     echo "==> Installing .bashrc (backing up existing to ~/.bashrc.bak)..."
     [ -f "$HOME/.bashrc" ] && cp "$HOME/.bashrc" "$HOME/.bashrc.bak"
     cp "$SCRIPT_DIR/.bashrc" "$HOME/.bashrc"
-
-    echo "==> Installing fastfetch presets & logos..."
-    mkdir -p "$HOME/.config/fastfetch/logos" "$HOME/.config/fastfetch/presets"
-    cp "$SCRIPT_DIR/fastfetch/logos/"*.txt "$HOME/.config/fastfetch/logos/"
-    cp "$SCRIPT_DIR/fastfetch/presets/"*.jsonc "$HOME/.config/fastfetch/presets/"
-    cp "$SCRIPT_DIR/fastfetch/config.jsonc" "$HOME/.config/fastfetch/config.jsonc"
-    sed -i "s|~/|$HOME/|g" "$HOME/.config/fastfetch/config.jsonc" "$HOME/.config/fastfetch/presets/"*.jsonc
 
     echo "==> Installing .inputrc, .gitconfig, bat & starship configs..."
     cp "$SCRIPT_DIR/.inputrc" "$HOME/.inputrc"
@@ -23,6 +69,13 @@ install_terminal() {
     mkdir -p "$HOME/.config/bat"
     cp "$SCRIPT_DIR/bat/config" "$HOME/.config/bat/config"
     cp "$SCRIPT_DIR/starship.toml" "$HOME/.config/starship.toml"
+
+    echo "==> Installing fastfetch presets & logos..."
+    mkdir -p "$HOME/.config/fastfetch/logos" "$HOME/.config/fastfetch/presets"
+    cp "$SCRIPT_DIR/fastfetch/logos/"*.txt "$HOME/.config/fastfetch/logos/"
+    cp "$SCRIPT_DIR/fastfetch/presets/"*.jsonc "$HOME/.config/fastfetch/presets/"
+    cp "$SCRIPT_DIR/fastfetch/config.jsonc" "$HOME/.config/fastfetch/config.jsonc"
+    sed -i "s|~/|$HOME/|g" "$HOME/.config/fastfetch/config.jsonc" "$HOME/.config/fastfetch/presets/"*.jsonc
 
     echo "==> Installing micro & yazi configs..."
     mkdir -p "$HOME/.config/micro/colorschemes" "$HOME/.config/yazi"
@@ -51,7 +104,6 @@ install_plasma() {
     done
     sed -i "s|__HOME__|$HOME|g" "$HOME/.local/share/plasma/plasmoids/org.local.powermonitor/contents/ui/main.qml"
 
-    # Apply frosted-glass top bar override if WhiteSurLiquid-dark is installed
     if [ -d "$HOME/.local/share/plasma/desktoptheme/WhiteSurLiquid-dark" ]; then
         echo "==> Creating WhiteSurLiquid-Aero theme from WhiteSurLiquid-dark..."
         rm -rf "$HOME/.local/share/plasma/desktoptheme/WhiteSurLiquid-Aero"
@@ -81,10 +133,6 @@ case "$MODE" in
     --terminal) install_terminal ;;
     --plasma)   install_plasma ;;
     --all)      install_terminal; install_plasma ;;
-    *)
-        echo "Usage: $0 [--all | --terminal | --plasma]"
-        exit 1
-        ;;
 esac
 
 echo "Done! Run 'source ~/.bashrc' and restart plasmashell (or re-login) to apply Plasma changes."
