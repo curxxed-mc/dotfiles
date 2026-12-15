@@ -10,14 +10,13 @@ esac
 
 # don't put duplicate lines or lines starting with space in the history.
 # See bash(1) for more options
-HISTCONTROL=ignoreboth
+HISTCONTROL=ignoreboth:erasedups
 
-# append to the history file, don't overwrite it
+# append to the history file, don't overwrite it, and sync across tabs immediately
 shopt -s histappend
-
-# for setting history length see HISTSIZE and HISTFILESIZE in bash(1)
-HISTSIZE=1000
-HISTFILESIZE=2000
+HISTSIZE=50000
+HISTFILESIZE=100000
+PROMPT_COMMAND="history -a; history -n${PROMPT_COMMAND:+; $PROMPT_COMMAND}"
 
 # check the window size after each command and, if necessary,
 # update the values of LINES and COLUMNS.
@@ -130,6 +129,34 @@ case ":$PATH:" in
     *) export PATH="$HOME/.local/bin:$PATH" ;;
 esac
 export EDITOR=micro
+
+# Better ls (eza) & cat (bat)
+if command -v eza >/dev/null 2>&1; then
+    alias ls='eza --icons=auto --group-directories-first'
+    alias ll='eza -la --icons=auto --git --group-directories-first'
+    alias la='eza -a --icons=auto --group-directories-first'
+    alias lt='eza --tree --level=2 --icons=auto'
+fi
+
+if command -v bat >/dev/null 2>&1; then
+    alias cat='bat --paging=never --style=plain'
+    alias catn='bat --paging=never'
+elif command -v batcat >/dev/null 2>&1; then
+    alias bat='batcat'
+    alias cat='batcat --paging=never --style=plain'
+    alias catn='batcat --paging=never'
+fi
+
+# Fuzzy finder (Ctrl+R history, Ctrl+T files, Alt+C cd)
+if command -v fzf >/dev/null 2>&1; then
+    export FZF_DEFAULT_OPTS="--height 40% --layout=reverse --border=rounded --color=bg+:#1a1a24,hl:#d6acff,hl+:#d6acff,pointer:#d6acff,prompt:#d6acff,marker:#50fa7b,border:#3a3a4a"
+    eval "$(fzf --bash)"
+fi
+
+# Smart cd (z <folder>)
+if command -v zoxide >/dev/null 2>&1; then
+    eval "$(zoxide init bash)"
+fi
 
 # Yazi wrapper: exit into the browsed directory (use 'y' to launch)
 y() {
