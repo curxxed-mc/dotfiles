@@ -113,6 +113,33 @@ install_terminal() {
 
     echo "==> Installing .inputrc, .gitconfig, bat & starship configs..."
     cp "$SCRIPT_DIR/.inputrc" "$HOME/.inputrc"
+    # Preserve existing git identity into ~/.gitconfig.local before installing shared .gitconfig
+    if [ ! -f "$HOME/.gitconfig.local" ]; then
+        local existing_name="" existing_email=""
+        if command -v git >/dev/null 2>&1; then
+            existing_name="$(git config --global user.name 2>/dev/null || true)"
+            existing_email="$(git config --global user.email 2>/dev/null || true)"
+        fi
+        if [ -n "$existing_name" ] || [ -n "$existing_email" ]; then
+            {
+                echo "[user]"
+                [ -n "$existing_name" ] && echo "	name = $existing_name"
+                [ -n "$existing_email" ] && echo "	email = $existing_email"
+            } > "$HOME/.gitconfig.local"
+            echo "  [!] Note: Migrated your existing git identity into ~/.gitconfig.local"
+        else
+            cat << "GITLOCAL" > "$HOME/.gitconfig.local"
+# Local git identity & credentials (included by ~/.gitconfig, not tracked in dotfiles)
+[user]
+	# name = Your Name
+	# email = you@example.com
+GITLOCAL
+            echo "  [!] Alert: Created ~/.gitconfig.local — edit it to set your git user.name and user.email!"
+        fi
+    else
+        echo "  Keeping existing ~/.gitconfig.local"
+    fi
+
     [ -f "$HOME/.gitconfig" ] && cp "$HOME/.gitconfig" "$HOME/.gitconfig.bak"
     cp "$SCRIPT_DIR/.gitconfig" "$HOME/.gitconfig"
     cp "$SCRIPT_DIR/.gitattributes" "$HOME/.gitattributes"
