@@ -1,0 +1,22 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Local User"
+            }
+        ],
+        "Category": "System Information",
+        "Description": "Displays live battery power draw in Watts and a full hardware/process wattage breakdown popup",
+        "EnabledByDefault": true,
+        "FormFactors": [
+            "desktop"
+        ],
+        "Icon": "battery",
+        "Id": "org.local.powermonitor",
+        "License": "GPL-2.0+",
+        "Name": "Battery Power Draw Monitor",
+        "Version": "1.0"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

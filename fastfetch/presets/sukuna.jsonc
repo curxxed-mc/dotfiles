@@ -1,0 +1,89 @@
+{
+  "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
+  "logo": {
+    "type": "file-raw",
+    "source": "~/.config/fastfetch/logos/sukuna.txt",
+    "padding": {
+      "top": 0,
+      "left": 1,
+      "right": 4
+    }
+  },
+  "display": {
+    "separator": "  ",
+    "key": {
+      "width": 8,
+      "type": "string"
+    }
+  },
+  "modules": [
+    "break",
+    "break",
+    {
+      "type": "title",
+      "color": {
+        "user": "#ff2d55",
+        "at": "#ffffff",
+        "host": "#ff2d55"
+      }
+    },
+    {
+      "type": "separator",
+      "string": "\u2500",
+      "outputColor": "#ff8fa3"
+    },
+    "break",
+    {
+      "type": "os",
+      "key": "os",
+      "keyColor": "#e63946",
+      "format": "{name} {version-id}"
+    },
+    {
+      "type": "kernel",
+      "key": "kernel",
+      "keyColor": "#e63946",
+      "format": "{release}"
+    },
+    {
+      "type": "wm",
+      "key": "wm",
+      "keyColor": "#e63946",
+      "format": "{pretty-name}"
+    },
+    {
+      "type": "shell",
+      "key": "shell",
+      "keyColor": "#e63946",
+      "format": "{process-name}"
+    },
+    {
+      "type": "cpu",
+      "key": "cpu",
+      "keyColor": "#e63946",
+      "format": "{name}"
+    },
+    {
+      "type": "gpu",
+      "key": "gpu",
+      "keyColor": "#e63946",
+      "format": "{name}"
+    },
+    {
+      "type": "memory",
+      "key": "mem",
+      "keyColor": "#e63946",
+      "format": "{used} / {total}"
+    },
+    {
+      "type": "uptime",
+      "key": "uptime",
+      "keyColor": "#e63946"
+    },
+    "break",
+    {
+      "type": "colors",
+      "symbol": "circle"
+    }
+  ]
+}

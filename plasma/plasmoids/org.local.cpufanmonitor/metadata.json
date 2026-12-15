@@ -1,0 +1,22 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Local User"
+            }
+        ],
+        "Category": "System Information",
+        "Description": "Displays CPU temperature and fan RPM (or Not Spinning when idle) on the panel",
+        "EnabledByDefault": true,
+        "FormFactors": [
+            "desktop"
+        ],
+        "Icon": "cpu",
+        "Id": "org.local.cpufanmonitor",
+        "License": "GPL-2.0+",
+        "Name": "CPU Temp & Fan Monitor",
+        "Version": "1.0"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}
