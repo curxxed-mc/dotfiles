@@ -16,11 +16,20 @@ install_terminal() {
     cp "$SCRIPT_DIR/fastfetch/config.jsonc" "$HOME/.config/fastfetch/config.jsonc"
     sed -i "s|~/|$HOME/|g" "$HOME/.config/fastfetch/config.jsonc" "$HOME/.config/fastfetch/presets/"*.jsonc
 
+    echo "==> Installing .inputrc, .gitconfig, bat & starship configs..."
+    cp "$SCRIPT_DIR/.inputrc" "$HOME/.inputrc"
+    [ -f "$HOME/.gitconfig" ] && cp "$HOME/.gitconfig" "$HOME/.gitconfig.bak"
+    cp "$SCRIPT_DIR/.gitconfig" "$HOME/.gitconfig"
+    mkdir -p "$HOME/.config/bat"
+    cp "$SCRIPT_DIR/bat/config" "$HOME/.config/bat/config"
+    cp "$SCRIPT_DIR/starship.toml" "$HOME/.config/starship.toml"
+
     echo "==> Installing micro & yazi configs..."
     mkdir -p "$HOME/.config/micro/colorschemes" "$HOME/.config/yazi"
     cp "$SCRIPT_DIR/micro/settings.json" "$HOME/.config/micro/settings.json"
     cp "$SCRIPT_DIR/micro/colorschemes/transparent.micro" "$HOME/.config/micro/colorschemes/transparent.micro"
     cp "$SCRIPT_DIR/yazi/yazi.toml" "$HOME/.config/yazi/yazi.toml"
+    cp "$SCRIPT_DIR/yazi/keymap.toml" "$HOME/.config/yazi/keymap.toml"
 
     echo "==> Installing Konsole pure-black profile..."
     mkdir -p "$HOME/.local/share/konsole"

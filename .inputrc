@@ -1,0 +1,21 @@
+# Include system defaults
+$include /etc/inputrc
+
+# Case-insensitive & single-Tab completion with colors
+set completion-ignore-case on
+set completion-map-case on
+set show-all-if-ambiguous on
+set show-all-if-unmodified on
+set colored-stats on
+set colored-completion-prefix on
+set mark-symlinked-directories on
+
+# Prefix history search with Up / Down arrows (type "git " then press Up)
+"\e[A": history-search-backward
+"\e[B": history-search-forward
+"\e[C": forward-char
+"\e[D": backward-char
+
+# Ctrl+Left / Ctrl+Right word movement
+"\e[1;5C": forward-word
+"\e[1;5D": backward-word

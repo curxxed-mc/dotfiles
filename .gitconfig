@@ -1,0 +1,47 @@
+[credential "https://github.com"]
+	helper = 
+	helper = !/usr/bin/gh auth git-credential
+[credential "https://gist.github.com"]
+	helper = 
+	helper = !/usr/bin/gh auth git-credential
+[user]
+	name = curxxed
+	email = 123810126+curxxed-mc@users.noreply.github.com
+
+[init]
+	defaultBranch = main
+
+[core]
+	editor = micro
+	pager = delta
+
+[interactive]
+	diffFilter = delta --color-only
+
+[delta]
+	navigate = true
+	dark = true
+	syntax-theme = Dracula
+	line-numbers = true
+	side-by-side = false
+
+[merge]
+	conflictStyle = zdiff3
+
+[diff]
+	colorMoved = default
+
+[push]
+	autoSetupRemote = true
+
+[rerere]
+	enabled = true
+
+[alias]
+	st = status -sb
+	co = checkout
+	br = branch
+	cm = commit -m
+	lg = log --graph --abbrev-commit --decorate --format=format:'%C(bold #d6acff)%h%C(reset) - %C(bold green)(%ar)%C(reset) %C(white)%s%C(reset) %C(dim white)- %an%C(reset)%C(auto)%d%C(reset)' --all
+	undo = reset --soft HEAD~1
+	last = log -1 HEAD --stat

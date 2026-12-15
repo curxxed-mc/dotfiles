@@ -1,0 +1,39 @@
+# Sleek single-line prompt matching #d6acff purple user@host on pure black Konsole
+add_newline = false
+format = """
+$username$hostname:$directory$git_branch$git_status$cmd_duration$character"""
+
+[username]
+show_always = true
+style_user = "bold #d6acff"
+style_root = "bold #ff5555"
+format = "[$user]($style)"
+
+[hostname]
+ssh_only = false
+style = "bold #d6acff"
+format = "[@$hostname]($style)"
+
+[directory]
+style = "bold #6ea8fe"
+truncation_length = 3
+truncation_symbol = "…/"
+format = "[$path]($style)"
+
+[git_branch]
+symbol = " "
+style = "bold #ff79c6"
+format = " [$symbol$branch]($style)"
+
+[git_status]
+style = "bold #ffb86c"
+format = '([ \[$all_status$ahead_behind\]]($style))'
+
+[cmd_duration]
+min_time = 2000
+style = "dim #f1fa8c"
+format = " [⏱ $duration]($style)"
+
+[character]
+success_symbol = "[\\$](white) "
+error_symbol = "[\\$](bold #ff5555) "

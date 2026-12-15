@@ -1,0 +1,9 @@
+[mgr]
+prepend_keymap = [
+    # Jump to frequent folders with zoxide / fuzzy-find with fzf
+    { on = [ "Z" ], run = "plugin zoxide", desc = "Jump to a directory via zoxide" },
+    { on = [ "z" ], run = "plugin fzf",    desc = "Jump to a file/directory via fzf" },
+    # Quick archive extract & zip compress
+    { on = [ "E" ], run = 'shell --block --confirm -- extract "$0"', desc = "Extract archive" },
+    { on = [ "C" ], run = 'shell --block -- zip -r "$(basename "$0").zip" "$(basename "$0")"', desc = "Zip selected item" },
+]
