@@ -157,11 +157,6 @@ if command -v fzf >/dev/null 2>&1; then
     eval "$(fzf --bash)"
 fi
 
-# Smart cd (z <folder>)
-if command -v zoxide >/dev/null 2>&1; then
-    eval "$(zoxide init bash)"
-fi
-
 # Yazi wrapper: exit into the browsed directory (use 'y' to launch)
 y() {
     local tmp="$(mktemp -t "yazi-cwd.XXXXXX")" cwd
@@ -227,4 +222,9 @@ alias ports='ss -tulanp'
 # Starship prompt (keeps purple user@host + adds live git branch/status & duration)
 if command -v starship >/dev/null 2>&1; then
     eval "$(starship init bash)"
+fi
+
+# Smart cd (z <folder>) — must be initialized after starship / PROMPT_COMMAND hooks
+if command -v zoxide >/dev/null 2>&1; then
+    eval "$(zoxide init bash)"
 fi
