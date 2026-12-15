@@ -3,7 +3,7 @@
     "KPlugin": {
         "Authors": [
             {
-                "Name": "Local User"
+                "Name": "curxxed"
             }
         ],
         "Category": "System Information",
@@ -13,10 +13,11 @@
             "desktop"
         ],
         "Icon": "battery",
-        "Id": "org.local.powermonitor",
+        "Id": "dev.curxxed.powermonitor",
         "License": "GPL-2.0+",
         "Name": "Battery Power Draw Monitor",
-        "Version": "1.0"
+        "Version": "1.0",
+        "Website": "https://curxxed.dev"
     },
     "X-Plasma-API-Minimum-Version": "6.0"
 }

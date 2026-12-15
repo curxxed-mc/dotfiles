@@ -15,9 +15,9 @@ Personal Linux / KDE Plasma 6 dotfiles: `.bashrc` (purple `#d6acff` prompt), 11 
   - `fastfetch trish` · `jolyne` · `hirose` (`yasuho`) · `random`
 
 ### KDE Plasma 6 Widgets & Tweaks
-- **`plasma/plasmoids/org.local.cpufanmonitor`** — Live CPU temp, fan RPM (`Not Spinning` at 0 RPM + vsync RPM-proportional spinning fan icon), and NVMe temps popup
-- **`plasma/plasmoids/org.local.netspeed`** — Live download/upload speed + session totals popup
-- **`plasma/plasmoids/org.local.powermonitor`** + **`bin/power-breakdown.py`** — Real-time battery power draw (Watts) + Intel RAPL hardware & top-process wattage breakdown popup
+- **`plasma/plasmoids/dev.curxxed.cpufanmonitor`** — Live CPU temp, fan RPM (`Not Spinning` at 0 RPM + vsync RPM-proportional spinning fan icon), and NVMe temps popup
+- **`plasma/plasmoids/dev.curxxed.netspeed`** — Live download/upload speed + session totals popup
+- **`plasma/plasmoids/dev.curxxed.powermonitor`** + **`bin/power-breakdown.py`** — Real-time battery power draw (Watts) + Intel RAPL hardware & top-process wattage breakdown popup
 - **`plasma/theme-override/panel-background.svgz`** — Custom flat frosted-glass top bar override
 - **KWin & KRunner** — `glide` (`180ms`), drag/resize `translucency` (`85%`), `magiclamp` (`220ms`), `AnimationDurationFactor=0.8`, and centered floating Spotlight KRunner
 

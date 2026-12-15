@@ -3,7 +3,7 @@
     "KPlugin": {
         "Authors": [
             {
-                "Name": "Local User"
+                "Name": "curxxed"
             }
         ],
         "Category": "System Information",
@@ -13,10 +13,11 @@
             "desktop"
         ],
         "Icon": "cpu",
-        "Id": "org.local.cpufanmonitor",
+        "Id": "dev.curxxed.cpufanmonitor",
         "License": "GPL-2.0+",
         "Name": "CPU Temp & Fan Monitor",
-        "Version": "1.0"
+        "Version": "1.0",
+        "Website": "https://curxxed.dev"
     },
     "X-Plasma-API-Minimum-Version": "6.0"
 }

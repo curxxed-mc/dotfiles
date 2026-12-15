@@ -176,11 +176,11 @@ install_plasma() {
     cp "$SCRIPT_DIR/bin/power-breakdown.py" "$HOME/.local/bin/power-breakdown.py"
     chmod +x "$HOME/.local/bin/power-breakdown.py"
 
-    for p in org.local.cpufanmonitor org.local.netspeed org.local.powermonitor; do
+    for p in dev.curxxed.cpufanmonitor dev.curxxed.netspeed dev.curxxed.powermonitor; do
         rm -rf "$HOME/.local/share/plasma/plasmoids/$p"
         cp -a "$SCRIPT_DIR/plasma/plasmoids/$p" "$HOME/.local/share/plasma/plasmoids/$p"
     done
-    sed -i "s|__HOME__|$HOME|g" "$HOME/.local/share/plasma/plasmoids/org.local.powermonitor/contents/ui/main.qml"
+    sed -i "s|__HOME__|$HOME|g" "$HOME/.local/share/plasma/plasmoids/dev.curxxed.powermonitor/contents/ui/main.qml"
 
     if [ -d "$HOME/.local/share/plasma/desktoptheme/WhiteSurLiquid-dark" ]; then
         echo "==> Creating WhiteSurLiquid-Aero theme from WhiteSurLiquid-dark..."
