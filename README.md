@@ -31,3 +31,29 @@ cd dotfiles
 ./install.sh --fastfetch --yazi       # Specific directories/components only (combinable)
 ./install.sh --help                   # List all --<dir> targets and options
 ```
+
+## Fastfetch Previews
+
+| `fastfetch teto` | `fastfetch miku` |
+| :---: | :---: |
+| ![teto](fastfetch/previews/teto.png) | ![miku](fastfetch/previews/miku.png) |
+
+| `fastfetch reze` | `fastfetch kurumi` |
+| :---: | :---: |
+| ![reze](fastfetch/previews/reze.png) | ![kurumi](fastfetch/previews/kurumi.png) |
+
+| `fastfetch power` | `fastfetch sukuna` |
+| :---: | :---: |
+| ![power](fastfetch/previews/power.png) | ![sukuna](fastfetch/previews/sukuna.png) |
+
+| `fastfetch gojo` | `fastfetch nobara` |
+| :---: | :---: |
+| ![gojo](fastfetch/previews/gojo.png) | ![nobara](fastfetch/previews/nobara.png) |
+
+| `fastfetch trish` | `fastfetch jolyne` |
+| :---: | :---: |
+| ![trish](fastfetch/previews/trish.png) | ![jolyne](fastfetch/previews/jolyne.png) |
+
+| `fastfetch hirose` (`yasuho`) |
+| :---: |
+| ![hirose](fastfetch/previews/hirose.png) |
