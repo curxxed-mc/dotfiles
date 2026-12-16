@@ -4,8 +4,8 @@
             "SPDX-FileCopyrightText: Dracula Theme"
         ],
         "license": "SPDX-License-Identifier: MIT",
-        "name": "Dracula",
-        "revision": 1
+        "name": "Dracula Black",
+        "revision": 10
     },
     "editor-colors": {
         "BackgroundColor": "#000000",

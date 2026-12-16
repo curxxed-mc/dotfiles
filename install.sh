@@ -324,11 +324,11 @@ install_plasma() {
 
     echo "==> Installing Kate Dracula syntax theme..."
     mkdir -p "$HOME/.local/share/org.kde.syntax-highlighting/themes"
-    cp "$SCRIPT_DIR/kate/Dracula.theme" "$HOME/.local/share/org.kde.syntax-highlighting/themes/Dracula.theme"
+    cp "$SCRIPT_DIR/kate/Dracula Black.theme" "$HOME/.local/share/org.kde.syntax-highlighting/themes/Dracula Black.theme"
 
     if command -v kwriteconfig6 >/dev/null 2>&1; then
         kwriteconfig6 --file katerc --group "KTextEditor Renderer" --key "Auto Color Theme Selection" false
-        kwriteconfig6 --file katerc --group "KTextEditor Renderer" --key "Color Theme" "Dracula"
+        kwriteconfig6 --file katerc --group "KTextEditor Renderer" --key "Color Theme" "Dracula Black"
 
         echo "==> Applying KWin smoothness & Spotlight KRunner settings..."
         kwriteconfig6 --file kwinrc --group Plugins --key glideEnabled true
