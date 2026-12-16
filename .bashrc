@@ -157,6 +157,11 @@ if command -v fzf >/dev/null 2>&1; then
     eval "$(fzf --bash)"
 fi
 
+# Smart cd (z <folder>)
+if command -v zoxide >/dev/null 2>&1; then
+    eval "$(zoxide init bash)"
+fi
+
 # Yazi wrapper: exit into the browsed directory (use 'y' to launch)
 y() {
     local tmp="$(mktemp -t "yazi-cwd.XXXXXX")" cwd
@@ -224,7 +229,8 @@ if command -v starship >/dev/null 2>&1; then
     eval "$(starship init bash)"
 fi
 
-# Smart cd (z <folder>) — must be initialized after starship / PROMPT_COMMAND hooks
-if command -v zoxide >/dev/null 2>&1; then
-    eval "$(zoxide init bash)"
+# Greet new interactive terminals with a random character (~30ms one-shot, 0 W idle)
+if [[ -t 1 ]] && [[ "$TERM" != "dumb" ]] && [[ -z "${FASTFETCH_SHOWN:-}" ]] && [[ "${TERM_PROGRAM:-}" != "vscode" ]]; then
+    export FASTFETCH_SHOWN=1
+    fastfetch random
 fi
