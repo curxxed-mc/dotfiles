@@ -291,6 +291,7 @@ install_konsole() {
     echo "==> Installing Konsole pure-black profile..."
     mkdir -p "$HOME/.local/share/konsole"
     cp "$SCRIPT_DIR/konsole/Black.profile" "$HOME/.local/share/konsole/Black.profile"
+    cp "$SCRIPT_DIR/konsole/PureBlackFrosted.colorscheme" "$HOME/.local/share/konsole/PureBlackFrosted.colorscheme"
     if command -v kwriteconfig6 >/dev/null 2>&1; then
         kwriteconfig6 --file konsolerc --group "Desktop Entry" --key DefaultProfile "Black.profile"
     fi
@@ -321,6 +322,10 @@ install_plasma() {
         cp "$SCRIPT_DIR/plasma/theme-override/panel-background.svgz" "$HOME/.local/share/plasma/desktoptheme/WhiteSurLiquid-Aero/widgets/panel-background.svgz"
         command -v plasma-apply-desktoptheme >/dev/null 2>&1 && plasma-apply-desktoptheme WhiteSurLiquid-Aero || true
     fi
+
+    mkdir -p "$HOME/.local/share/icons/custom"
+    cp "$SCRIPT_DIR/plasma/icons/mono-launcher.svg" "$HOME/.local/share/icons/custom/mono-launcher.svg"
+    command -v plasma-apply-colorscheme >/dev/null 2>&1 && plasma-apply-colorscheme --accent-color "#d6acff" || true
 
     echo "==> Installing Kate Dracula syntax theme..."
     mkdir -p "$HOME/.local/share/org.kde.syntax-highlighting/themes"

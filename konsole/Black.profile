@@ -1,6 +1,6 @@
 [Appearance]
 BoldIntense=false
-ColorScheme=kubuntu-black
+ColorScheme=PureBlackFrosted
 LineSpacing=3
 
 [General]
