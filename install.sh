@@ -308,11 +308,11 @@ install_plasma() {
     echo "==> Installing Plasma 6 widgets..."
     mkdir -p "$HOME/.local/share/plasma/plasmoids"
 
-    for p in dev.curxxed.cpufanmonitor dev.curxxed.netspeed dev.curxxed.powermonitor; do
+    for p in dev.curxxed.cpufanmonitor dev.curxxed.netspeed dev.curxxed.powermonitor dev.curxxed.monoclock; do
         rm -rf "$HOME/.local/share/plasma/plasmoids/$p"
         cp -a "$SCRIPT_DIR/plasma/plasmoids/$p" "$HOME/.local/share/plasma/plasmoids/$p"
     done
-    sed -i "s|__HOME__|$HOME|g" "$HOME/.local/share/plasma/plasmoids/dev.curxxed.powermonitor/contents/ui/main.qml"
+    sed -i "s|__HOME__|$HOME|g" "$HOME/.local/share/plasma/plasmoids/dev.curxxed.powermonitor dev.curxxed.monoclock/contents/ui/main.qml"
 
     if [ -d "$HOME/.local/share/plasma/desktoptheme/WhiteSurLiquid-dark" ]; then
         echo "==> Creating WhiteSurLiquid-Aero theme from WhiteSurLiquid-dark..."

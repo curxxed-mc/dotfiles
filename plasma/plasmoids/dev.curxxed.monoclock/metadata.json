@@ -1,0 +1,23 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "curxxed"
+            }
+        ],
+        "Category": "Date and Time",
+        "Description": "Minimalist monochrome desktop clock, date, and subtle media control widget (0 W idle)",
+        "EnabledByDefault": true,
+        "FormFactors": [
+            "desktop"
+        ],
+        "Icon": "preferences-system-time",
+        "Id": "dev.curxxed.monoclock",
+        "License": "GPL-2.0+",
+        "Name": "Mono Desktop Clock",
+        "Version": "1.0",
+        "Website": "https://curxxed.dev"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}
