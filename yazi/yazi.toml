@@ -3,6 +3,9 @@ show_hidden = true
 sort_by = "natural"
 sort_dir_first = true
 
+[preview]
+wrap = "yes"
+
 [opener]
 edit = [
     { run = 'micro "$@"', block = true, desc = "Edit in micro" },
