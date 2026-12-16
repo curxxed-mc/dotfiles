@@ -1,0 +1,32 @@
+/**
+ * @name Dracula Black
+ * @description Pitch-black (#000000) Discord theme with #d6acff Dracula purple accents (0 W overhead)
+ * @author curxxed
+ * @version 1.0.0
+ */
+
+.theme-dark {
+  --bg-base-primary: #000000;
+  --bg-base-secondary: #050508;
+  --bg-base-tertiary: #000000;
+  --background-primary: #000000;
+  --background-secondary: #050508;
+  --background-secondary-alt: #08080e;
+  --background-tertiary: #000000;
+  --background-accent: #1a1826;
+  --background-floating: #0a0a10;
+  --background-modifier-hover: rgba(214, 172, 255, 0.08);
+  --background-modifier-active: rgba(214, 172, 255, 0.14);
+  --background-modifier-selected: rgba(214, 172, 255, 0.16);
+  --channeltextarea-background: #0b0b12;
+  --bg-overlay-chat: #000000;
+  --bg-overlay-app-frame: #000000;
+  --brand-experiment: #b784f7;
+  --brand-experiment-560: #a066f0;
+  --text-link: #d6acff;
+  --mention-foreground: #d6acff;
+  --mention-background: rgba(214, 172, 255, 0.14);
+  --scrollbar-thin-thumb: #242434;
+  --scrollbar-auto-thumb: #242434;
+  --scrollbar-auto-track: #050508;
+}
