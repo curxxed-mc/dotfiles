@@ -322,7 +322,14 @@ install_plasma() {
         command -v plasma-apply-desktoptheme >/dev/null 2>&1 && plasma-apply-desktoptheme WhiteSurLiquid-Aero || true
     fi
 
+    echo "==> Installing Kate Dracula syntax theme..."
+    mkdir -p "$HOME/.local/share/org.kde.syntax-highlighting/themes"
+    cp "$SCRIPT_DIR/kate/Dracula.theme" "$HOME/.local/share/org.kde.syntax-highlighting/themes/Dracula.theme"
+
     if command -v kwriteconfig6 >/dev/null 2>&1; then
+        kwriteconfig6 --file katerc --group "KTextEditor Renderer" --key "Auto Color Theme Selection" false
+        kwriteconfig6 --file katerc --group "KTextEditor Renderer" --key "Color Theme" "Dracula"
+
         echo "==> Applying KWin smoothness & Spotlight KRunner settings..."
         kwriteconfig6 --file kwinrc --group Plugins --key glideEnabled true
         kwriteconfig6 --file kwinrc --group Effect-glide --key Duration 180
