@@ -234,3 +234,15 @@ if [[ -t 1 ]] && [[ "$TERM" != "dumb" ]] && [[ -z "${FASTFETCH_SHOWN:-}" ]] && [
     export FASTFETCH_SHOWN=1
     fastfetch random
 fi
+
+# Rotate Firefox about:newtab wallpaper randomly from local Vocaloid collection (0 W)
+ffwall() {
+    local wdir="$HOME/snap/firefox/common/.mozilla/firefox/79aocrgh.default/chrome/wallpapers"
+    [ -d "$wdir" ] || return 0
+    local files=("$wdir"/*.jpg "$wdir"/*.png)
+    local valid=()
+    for f in "${files[@]}"; do [ -f "$f" ] && valid+=("$f"); done
+    [ "${#valid[@]}" -gt 0 ] || return 0
+    local pick="${valid[RANDOM % ${#valid[@]}]}"
+    ln -sf "$pick" "$wdir/active"
+}

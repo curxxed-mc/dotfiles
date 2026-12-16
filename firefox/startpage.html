@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>New Tab</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    background: #000000;
+    color: #f8f8f2;
+    font-family: "SF Pro Text", system-ui, -apple-system, sans-serif;
+    overflow: hidden;
+  }
+  body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background-size: cover;
+    background-position: center center;
+    background-repeat: no-repeat;
+  }
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(0,0,0,0.32) 0%, rgba(0,0,0,0.22) 50%, rgba(0,0,0,0.58) 100%);
+    pointer-events: none;
+  }
+  .card {
+    position: relative;
+    z-index: 1;
+    width: min(560px, 90vw);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+  }
+  .clock {
+    font-size: 3.6rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: #f8f8f2;
+    text-shadow: 0 4px 24px rgba(0, 0, 0, 0.75);
+    user-select: none;
+  }
+  .search-form {
+    width: 100%;
+  }
+  .search-input {
+    width: 100%;
+    padding: 14px 20px;
+    font-size: 1rem;
+    color: #f8f8f2;
+    background: rgba(12, 12, 18, 0.72);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 14px;
+    outline: none;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5);
+  }
+  .search-input::placeholder { color: rgba(248, 248, 242, 0.45); }
+  .search-input:focus { border-color: rgba(214, 172, 255, 0.75); }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+  }
+  .links a {
+    padding: 8px 14px;
+    font-size: 0.88rem;
+    color: #f8f8f2;
+    text-decoration: none;
+    background: rgba(12, 12, 18, 0.66);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: 10px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+  }
+  .links a:hover {
+    border-color: rgba(214, 172, 255, 0.65);
+    color: #d6acff;
+  }
+  .shuffle-btn {
+    position: fixed;
+    right: 18px;
+    bottom: 16px;
+    z-index: 2;
+    padding: 6px 12px;
+    font-size: 0.8rem;
+    color: rgba(248, 248, 242, 0.75);
+    background: rgba(12, 12, 18, 0.62);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .shuffle-btn:hover {
+    color: #d6acff;
+    border-color: rgba(214, 172, 255, 0.55);
+  }
+</style>
+</head>
+<body>
+  <div class="overlay"></div>
+  <main class="card">
+    <div class="clock" id="clock"></div>
+    <form class="search-form" action="https://www.google.com/search" method="GET">
+      <input class="search-input" id="q" name="q" type="text" placeholder="Search…" autocomplete="off" autofocus>
+    </form>
+    <nav class="links">
+      <a href="https://github.com">GitHub</a>
+      <a href="https://youtube.com">YouTube</a>
+      <a href="https://discord.com/app">Discord</a>
+      <a href="https://open.spotify.com">Spotify</a>
+      <a href="https://reddit.com">Reddit</a>
+      <a href="https://wallhaven.cc">Wallhaven</a>
+    </nav>
+  </main>
+  <button class="shuffle-btn" id="shuffle" title="Next wallpaper">shuffle</button>
+<script>
+  const base = "../.mozilla/firefox/79aocrgh.default/chrome/wallpapers/";
+  const walls = [
+    "miku_eclipse.jpg",
+    "miku_mono.png",
+    "miku_dark2.png",
+    "miku_dark3.jpg",
+    "miku_dark4.png",
+    "miku_mono2.jpg",
+    "miku_mono3.jpg",
+    "teto_suit.png",
+    "teto_2.png"
+  ];
+  function pickWall() {
+    const last = localStorage.getItem("lastWall");
+    let pool = walls.filter(w => w !== last);
+    const chosen = pool[Math.floor(Math.random() * pool.length)];
+    localStorage.setItem("lastWall", chosen);
+    document.body.style.backgroundImage = `url("${base}${chosen}")`;
+  }
+  function updateClock() {
+    const now = new Date();
+    const hh = String(now.getHours()).padStart(2, "0");
+    const mm = String(now.getMinutes()).padStart(2, "0");
+    document.getElementById("clock").textContent = `${hh}:${mm}`;
+  }
+  pickWall();
+  updateClock();
+  setInterval(updateClock, 30000);
+  document.getElementById("shuffle").addEventListener("click", pickWall);
+  document.addEventListener("keydown", e => {
+    if (e.key === "/" && document.activeElement !== document.getElementById("q")) {
+      e.preventDefault();
+      document.getElementById("q").focus();
+    }
+  });
+</script>
+</body>
+</html>
