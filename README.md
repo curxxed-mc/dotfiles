@@ -29,18 +29,18 @@ Personal Linux / KDE Plasma 6 dotfiles: `.bashrc` (purple `#d6acff` prompt), 11 
 - **`#d6acff` accent** — Applied system-wide with `plasma-apply-colorscheme`
 
 ### App Themes
-- **`kate/Dracula Black.theme`** — Dracula syntax theme on pure `#000000` (installed with `--plasma`)
-- **`vesktop/dracula-black.theme.css`** — Pitch-black Vencord/Vesktop theme with `#d6acff` accents (manual)
-- **`firefox/startpage.html`** — Clock, search & quick links over 9 random Vocaloid wallpapers (manual)
-- **`firefox/userContent.css`** — Static Vocaloid new-tab page with frosted-glass search & tiles (pure CSS, manual)
+- **`kate/Dracula Black.theme`** — Dracula syntax theme on pure `#000000` (`--plasma`)
+- **`vesktop/dracula-black.theme.css`** — Pitch-black Vencord/Vesktop theme with `#d6acff` accents (`--vesktop`)
+- **`firefox/startpage.html`** — Clock, search & quick links over random Vocaloid wallpapers (`--firefox`)
+- **`firefox/userContent.css`** — Static Vocaloid new-tab page with frosted-glass search & tiles (pure CSS, `--firefox`)
 
-> `install.sh` doesn't install the **manual** files. Copy them yourself; Firefox wallpapers aren't included, and the startpage / `ffwall` paths point to my Firefox profile, so change them to yours.
+> `--firefox` finds your default profile (snap, Flatpak, or native) and sets the startpage as your homepage. Wallpapers aren't included: add images to `chrome/wallpapers/` in your profile, then re-run it.
 
 ## Install
 ```bash
 git clone https://github.com/curxxed-mc/dotfiles.git
 cd dotfiles
-./install.sh                          # Everything (terminal + Plasma)
+./install.sh                          # Everything (terminal, Plasma, Vesktop & Firefox)
 ./install.sh --terminal               # Terminal, fastfetch & Konsole only
 ./install.sh --plasma                 # Plasma widgets, theme override & KWin/KRunner only
 ./install.sh --fastfetch --yazi       # Specific directories/components only (combinable)

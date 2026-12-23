@@ -11,7 +11,7 @@ usage() {
 Usage: $0 [TARGETS...] [--no-deps] [-y|--yes] [-h|--help]
 
 Group targets (default: --all):
-  --all        Install everything (terminal + plasma)
+  --all        Install everything (terminal + plasma + vesktop + firefox)
   --terminal   Install all terminal & CLI dotfiles
   --plasma     Install Plasma 6 widgets, theme override, bin/ & KWin/KRunner tweaks
 
@@ -25,6 +25,8 @@ Directory / component targets (combinable):
   --bash       .bashrc, .inputrc & .editorconfig
   --git        .gitconfig, .gitconfig.local migration & .gitattributes
   --starship   starship.toml prompt config
+  --vesktop    Dracula Black theme for Vesktop/Vencord (vesktop/)
+  --firefox    startpage, new-tab CSS & homepage for the default Firefox profile (firefox/)
 
 Options:
   --no-deps    Skip installing missing packages
@@ -55,6 +57,8 @@ for raw_arg in "$@"; do
             add_target yazi
             add_target konsole
             add_target plasma
+            add_target vesktop
+            add_target firefox
             ;;
         --terminal)
             add_target bash
@@ -66,7 +70,7 @@ for raw_arg in "$@"; do
             add_target yazi
             add_target konsole
             ;;
-        --plasma|--bat|--bin|--fastfetch|--konsole|--micro|--yazi|--bash|--git|--starship)
+        --plasma|--bat|--bin|--fastfetch|--konsole|--micro|--yazi|--bash|--git|--starship|--vesktop|--firefox)
             add_target "${arg#--}"
             ;;
         --no-deps) INSTALL_DEPS=false ;;
@@ -85,7 +89,7 @@ for raw_arg in "$@"; do
 done
 
 if [ "${#TARGETS[@]}" -eq 0 ]; then
-    TARGETS=(bash git starship bat fastfetch micro yazi konsole plasma)
+    TARGETS=(bash git starship bat fastfetch micro yazi konsole plasma vesktop firefox)
 fi
 
 install_deps() {
@@ -348,6 +352,109 @@ install_plasma() {
         for plug in calculator unitconverter krunner_dictionary krunner_services krunner_recentdocuments krunner_placesrunner krunner_systemsettings krunner_shell krunner_powerdevil krunner_sessions; do
             kwriteconfig6 --file krunnerrc --group Plugins --key "${plug}Enabled" true
         done
+    fi
+}
+
+install_vesktop() {
+    echo "==> Installing Dracula Black theme for Vesktop/Vencord..."
+    local dir found=false
+    for dir in \
+        "$HOME/.config/vesktop" \
+        "$HOME/.var/app/dev.vencord.Vesktop/config/vesktop" \
+        "$HOME/.config/Vencord"; do
+        [ -d "$dir" ] || continue
+        found=true
+        mkdir -p "$dir/themes"
+        cp "$SCRIPT_DIR/vesktop/dracula-black.theme.css" "$dir/themes/dracula-black.theme.css"
+        echo "  Installed to $dir/themes"
+    done
+    if $found; then
+        echo "  [!] Note: Enable it in Discord under Settings > Vencord > Themes"
+    else
+        echo "  Vesktop/Vencord not found (launch it once first); skipping."
+    fi
+}
+
+# Print the default profile directory for a Firefox root containing profiles.ini.
+# Prefers the per-install default ([Install...]), then Default=1, then the first profile.
+firefox_default_profile() {
+    local root="$1" path
+    path="$(awk '
+        { sub(/\r$/, "") }
+        /^\[/ { sec = $0; next }
+        { key = $0; sub(/=.*/, "", key); val = $0; sub(/^[^=]*=/, "", val) }
+        sec ~ /^\[Install/ && key == "Default" && inst == "" { inst = val }
+        sec ~ /^\[Profile/ && key == "Path" { path[sec] = val; if (first == "") first = val }
+        sec ~ /^\[Profile/ && key == "Default" && val == "1" { def = sec }
+        END { print (inst != "" ? inst : (def != "" ? path[def] : first)) }
+    ' "$root/profiles.ini")"
+    [ -n "$path" ] || return 0
+    case "$path" in
+        /*) echo "$path" ;;
+        *)  echo "$root/$path" ;;
+    esac
+}
+
+install_firefox_profile() {
+    local profile="$1" chrome="$1/chrome"
+    local f name first="" js="const walls = ["
+    mkdir -p "$chrome/wallpapers"
+
+    if [ -f "$chrome/userContent.css" ] && ! cmp -s "$SCRIPT_DIR/firefox/userContent.css" "$chrome/userContent.css"; then
+        cp "$chrome/userContent.css" "$chrome/userContent.css.bak"
+    fi
+    cp "$SCRIPT_DIR/firefox/userContent.css" "$chrome/userContent.css"
+    cp "$SCRIPT_DIR/firefox/startpage.html" "$chrome/startpage.html"
+
+    # The startpage can't list a directory itself, so generate its wallpaper list
+    for f in "$chrome/wallpapers/"*.{jpg,jpeg,png,webp}; do
+        [ -f "$f" ] || continue
+        name="$(basename "$f")"
+        [ -n "$first" ] || first="$name"
+        name="${name//\\/\\\\}"
+        js+="\"${name//\"/\\\"}\", "
+    done
+    echo "${js%, }];" > "$chrome/wallpapers.js"
+    # "active" is the new-tab wallpaper (rotated by ffwall)
+    if [ -n "$first" ] && [ ! -e "$chrome/wallpapers/active" ]; then
+        ln -sfn "$first" "$chrome/wallpapers/active"
+    fi
+
+    # Update only our two prefs, keeping anything else in user.js
+    local prefs="" url="file://${chrome// /%20}/startpage.html"
+    if [ -f "$profile/user.js" ]; then
+        cp "$profile/user.js" "$profile/user.js.bak"
+        prefs="$(grep -vE '^[[:space:]]*user_pref\("(toolkit\.legacyUserProfileCustomizations\.stylesheets|browser\.startup\.homepage)"' "$profile/user.js" || true)"
+    fi
+    {
+        [ -z "$prefs" ] || printf '%s\n' "$prefs"
+        echo 'user_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);'
+        echo "user_pref(\"browser.startup.homepage\", \"$url\");"
+    } > "$profile/user.js"
+
+    echo "  Installed to $profile"
+    [ -n "$first" ] || echo "  [!] Note: No wallpapers found. Add images to $chrome/wallpapers and re-run --firefox"
+}
+
+install_firefox() {
+    echo "==> Installing Firefox startpage & new-tab CSS..."
+    local root profile found=false
+    for root in \
+        "$HOME/snap/firefox/common/.mozilla/firefox" \
+        "$HOME/.var/app/org.mozilla.firefox/.mozilla/firefox" \
+        "$HOME/.var/app/org.mozilla.firefox/config/mozilla/firefox" \
+        "$HOME/.config/mozilla/firefox" \
+        "$HOME/.mozilla/firefox"; do
+        [ -f "$root/profiles.ini" ] || continue
+        profile="$(firefox_default_profile "$root")"
+        [ -n "$profile" ] && [ -d "$profile" ] || continue
+        found=true
+        install_firefox_profile "$profile"
+    done
+    if $found; then
+        echo "  [!] Note: Restart Firefox to apply"
+    else
+        echo "  No Firefox profile found (launch it once first); skipping."
     fi
 }
 

@@ -237,12 +237,12 @@ fi
 
 # Rotate Firefox about:newtab wallpaper randomly from local Vocaloid collection (0 W)
 ffwall() {
-    local wdir="$HOME/snap/firefox/common/.mozilla/firefox/79aocrgh.default/chrome/wallpapers"
-    [ -d "$wdir" ] || return 0
-    local files=("$wdir"/*.jpg "$wdir"/*.png)
-    local valid=()
-    for f in "${files[@]}"; do [ -f "$f" ] && valid+=("$f"); done
-    [ "${#valid[@]}" -gt 0 ] || return 0
-    local pick="${valid[RANDOM % ${#valid[@]}]}"
-    ln -sf "$pick" "$wdir/active"
+    local wdir f valid
+    for wdir in "$HOME"/{snap/firefox/common/.mozilla,.var/app/org.mozilla.firefox/.mozilla,.var/app/org.mozilla.firefox/config/mozilla,.config/mozilla,.mozilla}/firefox/*/chrome/wallpapers; do
+        [ -d "$wdir" ] || continue
+        valid=()
+        for f in "$wdir"/*.{jpg,jpeg,png,webp}; do [ -f "$f" ] && valid+=("${f##*/}"); done
+        [ "${#valid[@]}" -gt 0 ] || continue
+        ln -sfn "${valid[RANDOM % ${#valid[@]}]}" "$wdir/active"
+    done
 }
