@@ -1,14 +1,18 @@
 # dotfiles
 
-Personal Linux / KDE Plasma 6 dotfiles: `.bashrc` (purple `#d6acff` prompt), 11 colored Unicode Braille `fastfetch` character presets, pure-black Konsole profile, custom Plasma 6 top-bar widgets, frosted-glass panel override, KWin smoothness settings, and Spotlight-style KRunner.
+Personal Linux / KDE Plasma 6 dotfiles: `.bashrc` (purple `#d6acff` prompt), 11 colored Unicode Braille `fastfetch` character presets, pure-black Konsole profile, custom Plasma 6 top-bar & desktop widgets, frosted-glass panel override, KWin smoothness settings, Spotlight-style KRunner, pure-black Dracula themes for Kate & Vesktop, and a Vocaloid Firefox startpage.
 
 ## What's Inside
 
 ### Terminal & Fastfetch
-- **`.bashrc`** — `#d6acff` purple `user@host` prompt, case-insensitive Tab completion, `y` (Yazi cd-on-exit), `EDITOR=micro`, + `fastfetch` character switcher
+- **`.bashrc`** — `#d6acff` purple `user@host` prompt, case-insensitive Tab completion, `y` (Yazi cd-on-exit), `EDITOR=micro`, `eza` / `bat` / `fzf` / `zoxide` integration, `mkcd` & `extract` helpers, + `fastfetch` character switcher with a random greeting in new terminals
+- **`.inputrc`** — single-Tab colored completion, prefix history search with Up/Down, and Ctrl+Left/Right word movement
+- **`starship.toml`** — single-line `#d6acff` prompt with git branch/status & command duration
+- **`.gitconfig`** — `delta` diffs (Dracula), `git lg` / `st` / `undo` aliases; identity stays in untracked `~/.gitconfig.local`
+- **`bat/`** — Dracula syntax theme, also used for `cat` & man pages
 - **`micro/`** — transparent Dracula/purple theme (`transparent.micro`) & settings
 - **`yazi/`** — hidden files enabled & opens text files directly in `micro`
-- **`konsole/Black.profile`** — pure `#000000` black Konsole default profile
+- **`konsole/`** — default `Black.profile` + `PureBlackFrosted` colorscheme (`#000000` at `88%` opacity with blur)
 - **`fastfetch/`** — 11 colored 24-row Unicode Braille presets:
   - `fastfetch teto` · `miku` · `reze` · `kurumi`
   - `fastfetch power` · `sukuna` · `gojo` · `nobara`
@@ -18,8 +22,19 @@ Personal Linux / KDE Plasma 6 dotfiles: `.bashrc` (purple `#d6acff` prompt), 11 
 - **`plasma/plasmoids/dev.curxxed.cpufanmonitor`** — Live CPU temp, fan RPM (`Not Spinning` at 0 RPM + vsync RPM-proportional spinning fan icon), and NVMe temps popup
 - **`plasma/plasmoids/dev.curxxed.netspeed`** — Live download/upload speed + session totals popup
 - **`plasma/plasmoids/dev.curxxed.powermonitor`** + **`bin/power-breakdown.py`** — Real-time battery power draw (Watts) + Intel RAPL hardware & top-process wattage breakdown popup
+- **`plasma/plasmoids/dev.curxxed.monoclock`** — Minimalist monochrome desktop clock & date with media controls
+- **`plasma/icons/mono-launcher.svg`** — Monochrome app launcher icon
 - **`plasma/theme-override/panel-background.svgz`** — Custom flat frosted-glass top bar override
 - **KWin & KRunner** — `glide` (`180ms`), drag/resize `translucency` (`85%`), `magiclamp` (`220ms`), `AnimationDurationFactor=0.8`, and centered floating Spotlight KRunner
+- **`#d6acff` accent** — Applied system-wide with `plasma-apply-colorscheme`
+
+### App Themes
+- **`kate/Dracula Black.theme`** — Dracula syntax theme on pure `#000000` (installed with `--plasma`)
+- **`vesktop/dracula-black.theme.css`** — Pitch-black Vencord/Vesktop theme with `#d6acff` accents (manual)
+- **`firefox/startpage.html`** — Clock, search & quick links over 9 random Vocaloid wallpapers (manual)
+- **`firefox/userContent.css`** — Static Vocaloid new-tab page with frosted-glass search & tiles (pure CSS, manual)
+
+> `install.sh` doesn't install the **manual** files. Copy them yourself; Firefox wallpapers aren't included, and the startpage / `ffwall` paths point to my Firefox profile, so change them to yours.
 
 ## Install
 ```bash
